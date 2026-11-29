@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CASHIER
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+}
+
+enum MovementType {
+  PURCHASE
+  SALE
+  ADJUSTMENT
+  RETURN
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(CASHIER)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sales              Sale[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  description String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id            Int      @id @default(autoincrement())
+  name          String
+  sku           String   @unique
+  barcode       String?  @unique
+  description   String?
+  categoryId    Int
+  purchasePrice Float
+  sellingPrice  Float
+  stock         Int      @default(0)
+  minStock      Int      @default(5)
+  unit          String   @default("pcs")
+  image         String?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  category           Category            @relation(fields: [categoryId], references: [id])
+  saleItems          SaleItem[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([sku])
+  @@index([barcode])
+  @@index([categoryId])
+  @@index([name])
+}
+
+model Sale {
+  id            Int           @id @default(autoincrement())
+  transactionId String        @unique @default(uuid())
+  userId        Int
+  subtotal      Float
+  discount      Float         @default(0)
+  tax           Float         @default(0)
+  taxRate       Float         @default(0)
+  total         Float
+  amountPaid    Float
+  change        Float         @default(0)
+  paymentMethod PaymentMethod @default(CASH)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user     User       @relation(fields: [userId], references: [id])
+  items    SaleItem[]
+
+  @@index([transactionId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([paymentMethod])
+}
+
+model SaleItem {
+  id        Int   @id @default(autoincrement())
+  saleId    Int
+  productId Int
+  quantity  Int
+  price     Float
+  discount  Float @default(0)
+  total     Float
+  createdAt DateTime @default(now())
+
+  sale    Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model InventoryMovement {
+  id            Int          @id @default(autoincrement())
+  productId     Int
+  userId        Int
+  previousStock Int
+  newStock      Int
+  quantity      Int
+  movementType  MovementType
+  reason        String?
+  referenceId   String?
+  createdAt     DateTime     @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@index([productId])
+  @@index([userId])
+  @@index([movementType])
+  @@index([createdAt])
+}
+
+model StoreSettings {
+  id          Int    @id @default(autoincrement())
+  storeName   String @default("SmartRetail Store")
+  address     String @default("")
+  phone       String @default("")
+  email       String @default("")
+  taxRate     Float  @default(0)
+  currency    String @default("INR")
+  currencySymbol String @default("₹")
+  receiptFooter String @default("Thank you for shopping with us!")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

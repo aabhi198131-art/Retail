@@ -1,0 +1,24 @@
+{
+  "name": "smartretail-backend",
+  "version": "1.0.0",
+  "description": "SmartRetail - Integrated Retail POS & Inventory Management System Backend",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js",
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.8.0",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.2",
+    "express-rate-limit": "^7.5.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.8.0"
+  }
+}
